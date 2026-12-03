@@ -1,7 +1,3 @@
-from collections import Counter
-from functools import reduce
-
-
 def part1():
 	with open("input.txt") as f:
 		rows = f.read().strip().split('\n')
@@ -44,8 +40,5 @@ def count_squares_rotate(grid: list[list[str]]) -> int:
 
 if __name__ == "__main__":
 	print(part1())
-	print(part2()) #14630 high
-	grid = "\n".join(["#######"] * 7)
-	ans = count_squares_rotate([list(row) for row in grid.strip().split('\n')])
-	print(ans)
-	assert ans == 196
+	print(part2())
+	assert count_squares_rotate([list("#######")] * 7) == 196
