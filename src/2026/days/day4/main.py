@@ -1,46 +1,33 @@
-OPTIONS = ["r", "o", "y", "b", "g", "v", "?"]
+OPTIONS = ["r", "o", "y", "b", "g", "v"]
 
 def part1() -> int:
 	total = 0
-	with open("input.txt") as f:
+	with open("sample.txt") as f:
 		rows = f.read().strip().split('\n')
 	for row in rows:
-		c = find_shortest_seq(row)
-		print(c)
-		total += c
+		total += find_shortest_seq(row)
 	return total
 
 def find_shortest_seq(row: str) -> int:
-	print(f"row: {row}")
-	i = 0
-	rows = [row]
-	while row.find("?", i) != -1:
-		idx = row.find("?", i)
-		rows = [s[:idx] + option + s[idx + 1:] for s in rows for option in OPTIONS]
-		i = idx + 1
-	print(f"rows: {rows}")
+	rows = generate_permutations(row)
 
-
-
-	for i in range(1, len(row)):
-		seq = row[:i]
-		seqs = [seq]
-
-		i = 0
-		while seq.find("?", i) != -1:
-			idx = seq.find("?", i)
-			seqs = [s[:idx] + option + s[idx + 1:] for s in seqs for option in OPTIONS]
-			i = idx + 1
-		print(f"seqs: {seqs}")
+	for i in range(1, len(row) + 1):
+		seqs = generate_permutations(row[:i])
 
 		for seq in seqs:
 			candidate = seq * ((len(row) // len(seq) + 2))
-			print(f"candidate: {candidate}")
-			print(f"seq + row[len(seq):]: {seq + row[len(seq):]}")
 			if any(row in candidate for row in rows):
-				print(f"found: {seq}")
 				return len(seq)
 	raise ValueError(f"no sequence found for row: {row}")
+
+def generate_permutations(s: str) -> list[str]:
+	permutations = [s]
+	i = 0
+	while s.find("?", i) != -1:
+		idx = s.find("?", i)
+		permutations = [p[:idx] + option + p[idx + 1:] for p in permutations for option in OPTIONS]
+		i = idx + 1
+	return permutations
 
 if __name__ == "__main__":
 	print(part1())
