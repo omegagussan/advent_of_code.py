@@ -1,44 +1,41 @@
+import re
+
 def part1():
 	with open("input.txt") as f:
-		rows = f.read().strip().split('\n')
-	grid = [list(row) for row in rows]
-	count = count_squares(grid)
-	return count
+		row = f.read().strip()
+	value = 0
+	print(row)
+	#split on either "[" or "]" and remove empty strings
+	buttons = row.split("] [")
+	buttons = [x.replace("[", "").replace("]", "") for x in buttons]
 
-def part2():
-    with open("input.txt") as f:
-        rows = f.read().strip().split('\n')
-    grid = [list(row) for row in rows]
-    count = count_squares_rotate(grid)
-    return count
-
-# for each starting point from left top right, we look n steps down for
-# a perfect square (sides same length)
-def count_squares(grid: list[list[str]]) -> int:
-    count = 0
-    for j in range(len(grid[0])):
-        for i in range(len(grid)):
-            for size in range(1, min(len(grid) - i, len(grid[0]) - j)):
-                if grid[i][j] == grid[i + size][j] == grid[i][j + size] == grid[i + size][j + size] == "#":
-                    count += 1
+	#find all outcomes of at most 3 button presses
+	outcomes = {0}
+	for _ in range(3):
+		outcomes |= {apply(button, o) for button in buttons for o in outcomes}
+	return sum(outcomes)
 
 
-    return count
-
-def count_squares_rotate(grid: list[list[str]]) -> int:
-    count = 0
-    for j in range(len(grid[0])):
-        for i in range(len(grid)):
-            for size in range(1, min(len(grid) - i, len(grid[0]) - j)):
-                # drop = how far the top corner sits from the left edge of the bounding box
-                for drop in range(size):
-                    if grid[i][j + drop] == grid[i + drop][j + size] == grid[i + size][j + size - drop] == grid[i + size - drop][j] == "#":
-                        count += 1
-
-
-    return count
+def apply(operation: str, value: int) -> int:
+	if operation[0] == "*":
+		return value * int(operation[1:])
+	elif operation[0] == "/":
+		return value // int(operation[1:])
+	elif "->" in operation:
+		fr, to = operation.split("->")
+		print(f"Replacing {fr} with {to} in {value}")
+		return int(str(value).replace(fr, to))
+	elif operation == "oct":
+		print(f"Converting {value} to octal")
+		return int(oct(value)[2:])
+	elif operation == "bksp":
+		if value < 10:
+			return 0
+		return value // 10
+	else:
+		print(f"Appending {operation} to {value}")
+		return value * 10 + int(operation)
 
 if __name__ == "__main__":
 	print(part1())
-	print(part2())
-	assert count_squares_rotate([list("#######")] * 7) == 196
+
